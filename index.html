@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ارائهی پروژه‌یار — داشبورد مدیریت پروژهی احداث | تمرین جلسه پنجم</title>
+<style>
+  @font-face{font-family:"Vazirmatn";src:url("./assets/fonts/Vazirmatn-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Vazirmatn";src:url("./assets/fonts/Vazirmatn-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Vazirmatn";src:url("./assets/fonts/Vazirmatn-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+
+  :root{
+    --ink:#0f1b2d;
+    --muted:#5a6b80;
+    --teal:#0f8a78;
+    --teal-dark:#0b6b5d;
+    --teal-soft:#e3f4f0;
+    --indigo:#4f46e5;
+    --purple:#6d4bd8;
+    --red:#dc4a4a;
+    --red-soft:#fdeaea;
+    --amber:#c2760a;
+    --amber-soft:#fdf2dc;
+    --green:#10956d;
+    --green-soft:#e2f6ee;
+    --bg:#eef3f8;
+    --card:#ffffff;
+    --line:#dce5ef;
+    --navy:#101d31;
+    --radius:1.35em;
+    --shadow:0 1.1em 2.6em rgba(16,29,49,.12), 0 .2em .6em rgba(16,29,49,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:"Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- deck & slides ---------- */
+  .deck{position:fixed;inset:0}
+  .slide{
+    --u: clamp(12px, 1.68vh, 25px);
+    font-size:var(--u);
+    position:absolute;inset:0;
+    padding:3.1em 3.6em 3.3em;
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+    background:
+      radial-gradient(60em 32em at 100% -10%, rgba(15,138,120,.13), transparent 60%),
+      radial-gradient(52em 30em at 0% 110%, rgba(79,70,229,.11), transparent 60%),
+      var(--bg);
+  }
+  .slide.active{display:flex}
+
+  .slide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1em;margin-bottom:1.05em;flex:0 0 auto}
+  .kicker{
+    display:inline-flex;align-items:center;gap:.45em;
+    font-size:.78em;font-weight:700;color:var(--teal-dark);
+    background:var(--teal-soft);border:1px solid rgba(15,138,120,.22);
+    padding:.26em .8em;border-radius:99em;margin-bottom:.55em;
+  }
+  .kicker::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--teal)}
+  h2.slide-title{font-size:2.15em;line-height:1.28;margin:0;letter-spacing:-.01em}
+  h2.slide-title small{display:block;font-size:.44em;font-weight:500;color:var(--muted);margin-top:.55em;line-height:1.7;letter-spacing:0}
+  .brand{display:flex;align-items:center;gap:.55em;flex:0 0 auto;opacity:.95}
+  .brand-mark{
+    width:2.5em;height:2.5em;border-radius:.8em;display:grid;place-items:center;
+    background:linear-gradient(135deg,#12a08c,#4f46e5);color:#fff;font-weight:700;font-size:.92em;
+    box-shadow:0 .5em 1.2em rgba(18,90,140,.28);
+  }
+  .brand-text{line-height:1.25}
+  .brand-text strong{display:block;font-size:.92em}
+  .brand-text span{font-size:.68em;color:var(--muted)}
+
+  .content{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .cols{display:grid;grid-template-columns:2.02fr 1fr;gap:1.55em;align-items:center;flex:1 1 auto;min-height:0}
+  .cols.tight{grid-template-columns:1.9fr 1fr}
+  code{direction:ltr;unicode-bidi:embed;font-family:Consolas,"Courier New",monospace;font-size:.88em;background:rgba(15,138,120,.09);color:#0b5e52;padding:.06em .38em;border-radius:.38em;white-space:nowrap}
+
+  /* ---------- screenshot frame ---------- */
+  .shot{
+    position:relative;border-radius:1em;overflow:hidden;background:#fff;
+    border:1px solid var(--line);box-shadow:var(--shadow);
+    display:flex;align-items:center;justify-content:center;min-height:0;
+    aspect-ratio:16 / 10;width:100%;align-self:center;
+    cursor:zoom-in;
+  }
+  .shot::after{
+    content:"";position:absolute;inset:0;border-radius:1em;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);
+  }
+  .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:right top}
+  .shot.contain img{object-fit:contain;object-position:center}
+  .duo{display:grid;grid-template-columns:1fr .42fr;gap:1.1em;align-items:center;min-height:0}
+  .phone{
+    height:23.4em;max-height:100%;aspect-ratio:430 / 900;justify-self:center;
+    background:linear-gradient(160deg,#101d31,#1d3a5c);border-radius:1.55em;padding:.42em;
+    box-shadow:var(--shadow);position:relative;cursor:zoom-in;
+  }
+  .phone img{width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:1.18em;display:block}
+  .phone .cap{
+    position:absolute;bottom:1.15em;left:50%;transform:translateX(-50%);
+    background:rgba(16,29,49,.82);color:#fff;font-size:.62em;padding:.2em .7em;border-radius:99em;white-space:nowrap;
+  }
+  .shot .cap{
+    position:absolute;bottom:.65em;left:50%;transform:translateX(-50%);
+    background:rgba(16,29,49,.82);color:#fff;font-size:.66em;padding:.22em .8em;border-radius:99em;
+    backdrop-filter:blur(6px);white-space:nowrap;pointer-events:none;
+  }
+
+  /* ---------- text blocks ---------- */
+  .panel{
+    background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:1.05em;
+    padding:1.15em 1.2em;box-shadow:0 .6em 1.6em rgba(16,29,49,.06);
+    display:flex;flex-direction:column;gap:.7em;min-height:0;justify-content:center;
+    backdrop-filter:blur(4px);
+  }
+  ul.bullets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.72em}
+  ul.bullets li{
+    position:relative;padding-right:1.55em;font-size:.95em;line-height:1.75;color:#22324a;
+  }
+  ul.bullets li::before{
+    content:"";position:absolute;right:.25em;top:.62em;width:.5em;height:.5em;border-radius:.18em;
+    background:linear-gradient(135deg,var(--teal),var(--indigo));transform:rotate(45deg);
+  }
+  ul.bullets li b{color:var(--ink)}
+  ul.bullets li .hl{color:var(--teal-dark);font-weight:700}
+  .tagline{font-size:.85em;color:var(--muted);line-height:1.8;margin:.7em 0 0}
+
+  .chips{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.3em}
+  .chip{
+    font-size:.72em;font-weight:500;padding:.28em .75em;border-radius:99em;
+    border:1px solid var(--line);background:#fff;color:#2a3a52;white-space:nowrap;
+  }
+  .chip.teal{background:var(--teal-soft);border-color:rgba(15,138,120,.25);color:var(--teal-dark)}
+  .chip.indigo{background:#eceafd;border-color:rgba(79,70,229,.22);color:#3f37c9}
+  .chip.red{background:var(--red-soft);border-color:rgba(220,74,74,.22);color:#b62f2f}
+  .chip.amber{background:var(--amber-soft);border-color:rgba(194,118,10,.24);color:#9a5b04}
+  .chip.green{background:var(--green-soft);border-color:rgba(16,149,109,.24);color:#0b7253}
+
+  /* ---------- cover ---------- */
+  .slide.cover{
+    padding:3.4em 4em;
+    background:
+      radial-gradient(52em 34em at 88% 12%, rgba(18,160,140,.55), transparent 62%),
+      radial-gradient(46em 30em at 8% 92%, rgba(79,70,229,.5), transparent 60%),
+      linear-gradient(150deg,#0d1a2c 0%,#122840 52%,#0f1e33 100%);
+    color:#fff;
+    justify-content:space-between;
+  }
+  .slide.cover::before{
+    content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:3.2em 3.2em;
+    mask-image:radial-gradient(ellipse at center,#000 20%,transparent 78%);
+  }
+  .cover-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+  .cover-top .brand-text span{color:rgba(255,255,255,.62)}
+  .cover-badge{
+    font-size:.76em;font-weight:500;padding:.4em 1em;border-radius:99em;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#d9f3ee;
+    backdrop-filter:blur(6px);
+  }
+  .cover-main{position:relative;z-index:1;max-width:60em;margin-top:1.5em}
+  .cover-eyebrow{font-size:.95em;color:#8fe3d6;font-weight:500;letter-spacing:.01em;margin-bottom:.6em;display:flex;align-items:center;gap:.6em}
+  .cover-eyebrow::before{content:"";width:2.2em;height:2px;background:#8fe3d6;border-radius:2px}
+  h1.cover-title{
+    font-size:5.6em;line-height:1.08;margin:0 0 .12em;font-weight:700;letter-spacing:-.02em;
+    background:linear-gradient(100deg,#ffffff 15%,#a8f0e4 60%,#c6c1ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .cover-sub{font-size:1.55em;font-weight:500;color:#e8f1fa;margin:0 0 .7em}
+  .cover-desc{font-size:1em;line-height:2;color:rgba(232,241,250,.78);max-width:38em;margin:0}
+  .cover-stats{display:flex;gap:2.3em;margin-top:1.9em;flex-wrap:wrap}
+  .cover-stat strong{display:block;font-size:1.55em;color:#fff;line-height:1.3}
+  .cover-stat span{font-size:.78em;color:rgba(232,241,250,.62)}
+  .cover-bottom{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:1em;flex-wrap:wrap}
+  .presenter{display:flex;align-items:center;gap:.85em}
+  .avatar{
+    width:2.9em;height:2.9em;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1em;
+    background:linear-gradient(135deg,#2bb8a3,#5b54e8);color:#fff;border:2px solid rgba(255,255,255,.35);
+  }
+  .presenter strong{display:block;font-size:.98em}
+  .presenter span{font-size:.76em;color:rgba(232,241,250,.68)}
+  .live-link{
+    display:inline-flex;align-items:center;gap:.6em;direction:ltr;
+    font-size:.78em;font-family:Consolas,"Segoe UI",monospace;color:#bff1e8;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+    padding:.55em 1em;border-radius:.8em;text-decoration:none;max-width:100%;
+  }
+  .live-link:hover{background:rgba(255,255,255,.16)}
+  .live-link .dot{width:.55em;height:.55em;border-radius:50%;background:#3ee6b0;box-shadow:0 0 0 .22em rgba(62,230,176,.22);flex:0 0 auto}
+  .nav-hint{font-size:.68em;color:rgba(232,241,250,.5)}
+
+  /* ---------- problem cards ---------- */
+  .problem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.05em;flex:1 1 auto;align-content:center;min-height:0}
+  .pcard{
+    background:#fff;border:1px solid var(--line);border-radius:1.1em;padding:1.25em 1.2em;
+    box-shadow:0 .7em 1.8em rgba(16,29,49,.07);display:flex;flex-direction:column;gap:.55em;
+    position:relative;overflow:hidden;
+  }
+  .pcard::before{content:"";position:absolute;top:0;right:0;left:0;height:.28em;background:linear-gradient(90deg,var(--teal),var(--indigo));opacity:.85}
+  .pnum{
+    width:2.2em;height:2.2em;border-radius:.7em;display:grid;place-items:center;font-weight:700;font-size:.95em;
+    background:var(--teal-soft);color:var(--teal-dark);
+  }
+  .pcard h3{margin:.3em 0 0;font-size:1.12em;line-height:1.4}
+  .pcard p{margin:0;font-size:.86em;line-height:1.85;color:var(--muted)}
+  .answer{
+    margin-top:1.15em;background:linear-gradient(120deg,#0f8a78,#2a6fb0 55%,#4f46e5);
+    color:#fff;border-radius:1.05em;padding:1.05em 1.4em;font-size:1.02em;line-height:1.85;
+    box-shadow:0 .8em 1.8em rgba(24,90,140,.25);display:flex;align-items:center;gap:.8em;flex:0 0 auto;
+  }
+  .answer .tick{
+    flex:0 0 auto;width:1.8em;height:1.8em;border-radius:50%;background:rgba(255,255,255,.2);
+    display:grid;place-items:center;font-weight:700;
+  }
+
+  /* ---------- stats (slide 3) ---------- */
+  .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.7em}
+  .stat{
+    background:#fff;border:1px solid var(--line);border-radius:.9em;padding:.75em .85em;
+    display:flex;flex-direction:column;gap:.15em;box-shadow:0 .4em 1.2em rgba(16,29,49,.05);
+  }
+  .stat strong{font-size:1.45em;line-height:1.25}
+  .stat span{font-size:.72em;color:var(--muted)}
+  .stat.teal strong{color:var(--teal-dark)}
+  .stat.indigo strong{color:#4338ca}
+  .stat.red strong{color:#c23333}
+  .stat.amber strong{color:#a35f05}
+
+  /* ---------- architecture (slide 10) ---------- */
+  .arch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.05em;flex:1 1 auto;align-content:center;min-height:0}
+  .arch-card{
+    background:#fff;border:1px solid var(--line);border-radius:1.1em;padding:1.15em 1.15em;
+    box-shadow:0 .7em 1.8em rgba(16,29,49,.07);display:flex;flex-direction:column;gap:.55em;
+  }
+  .arch-card.feature{background:linear-gradient(160deg,#0f8a78,#0d6f83 55%,#3f46c9);color:#fff;border:none;box-shadow:0 .9em 2.2em rgba(20,90,150,.28)}
+  .arch-card.feature p,.arch-card.feature li{color:rgba(255,255,255,.86)}
+  .arch-card.feature .arch-step{background:rgba(255,255,255,.18);color:#fff}
+  .arch-card h3{margin:.15em 0 0;font-size:1.12em}
+  .arch-card .sub{font-size:.72em;color:var(--muted);margin:0}
+  .arch-card.feature .sub{color:rgba(255,255,255,.72)}
+  .arch-step{
+    align-self:flex-start;font-size:.68em;font-weight:700;padding:.24em .75em;border-radius:99em;
+    background:var(--teal-soft);color:var(--teal-dark);
+  }
+  ul.arch-list{list-style:none;margin:.25em 0 0;padding:0;display:flex;flex-direction:column;gap:.5em}
+  ul.arch-list li{position:relative;padding-right:1.15em;font-size:.83em;line-height:1.7;color:#2a3a52}
+  ul.arch-list li::before{content:"";position:absolute;right:.15em;top:.7em;width:.4em;height:.4em;border-radius:50%;background:var(--teal)}
+  .arch-card.feature ul.arch-list li::before{background:#9ff0e2}
+  .arch-bottom{
+    margin-top:1em;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.7em;
+    font-size:.8em;color:var(--muted);flex:0 0 auto;
+  }
+  .arch-bottom .flow{display:flex;align-items:center;gap:.55em;flex-wrap:wrap}
+  .arch-bottom .flow b{color:var(--ink);font-weight:500}
+
+  /* ---------- value cards (slide 11) ---------- */
+  .value-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.05em}
+  .vcard{
+    background:#fff;border:1px solid var(--line);border-radius:1.05em;padding:1.15em 1.15em;
+    box-shadow:0 .7em 1.8em rgba(16,29,49,.07);display:flex;flex-direction:column;gap:.45em;
+  }
+  .vicon{
+    width:2.3em;height:2.3em;border-radius:.75em;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--teal-soft),#e9e6fd);color:var(--teal-dark);
+  }
+  .vicon svg{width:1.2em;height:1.2em}
+  .vcard h3{margin:.25em 0 0;font-size:1.08em}
+  .vcard p{margin:0;font-size:.83em;line-height:1.8;color:var(--muted)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.1em;margin-top:1.05em}
+  .mini-panel{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:1.05em;padding:1.05em 1.2em}
+  .mini-panel h3{margin:0 0 .45em;font-size:1em;display:flex;align-items:center;gap:.5em}
+  .mini-panel h3::before{content:"";width:.45em;height:1.05em;border-radius:.2em;background:linear-gradient(180deg,var(--teal),var(--indigo))}
+  .mini-panel ul{margin:0;padding:0 1.1em 0 0;display:flex;flex-direction:column;gap:.4em;font-size:.85em;line-height:1.75;color:#2a3a52}
+  .closing{
+    margin-top:1.05em;display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap;
+    background:linear-gradient(120deg,#0d1a2c,#12324b 55%,#0f2a3d);color:#fff;border-radius:1.1em;
+    padding:1.05em 1.4em;flex:0 0 auto;
+  }
+  .closing strong{font-size:1.15em}
+  .closing span{font-size:.78em;color:rgba(232,241,250,.7);display:block;margin-top:.2em}
+
+  /* ---------- footer & hud ---------- */
+  .slide-foot{
+    flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;
+    margin-top:1.15em;font-size:.72em;color:#8393a8;
+  }
+  .slide-foot .foot-brand{display:flex;align-items:center;gap:.45em}
+  .slide-foot .foot-brand i{width:.5em;height:.5em;border-radius:50%;background:var(--teal);display:inline-block}
+  .progress{position:fixed;top:0;right:0;left:0;height:3px;background:rgba(16,29,49,.08);z-index:60}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--indigo),var(--teal));transition:width .3s ease}
+  .hud{
+    position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;
+    background:rgba(16,29,49,.82);backdrop-filter:blur(10px);color:#fff;border-radius:99px;
+    padding:6px 8px;font-family:"Vazirmatn",sans-serif;font-size:13px;box-shadow:0 8px 24px rgba(10,20,35,.25);
+    opacity:.35;transition:opacity .2s;
+  }
+  .hud:hover,.hud:focus-within{opacity:1}
+  .hud button{
+    all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    color:#e8f1fa;font-size:16px;line-height:1;
+  }
+  .hud button:hover{background:rgba(255,255,255,.14)}
+  .hud .counter{min-width:52px;text-align:center;direction:ltr;font-variant-numeric:tabular-nums;color:#cfe0f2}
+  .notes-panel{
+    position:fixed;bottom:0;right:0;left:0;z-index:55;max-height:38vh;overflow:auto;
+    background:rgba(13,26,44,.96);color:#e6f0fb;padding:16px 24px 20px;font-family:"Vazirmatn",sans-serif;
+    border-top:2px solid var(--teal);transform:translateY(105%);transition:transform .25s ease;direction:rtl;
+    backdrop-filter:blur(8px);box-shadow:0 -12px 30px rgba(10,20,35,.3);
+  }
+  .notes-panel.open{transform:none}
+  .notes-panel .notes-head{font-size:12px;color:#8fe3d6;font-weight:700;margin-bottom:6px;letter-spacing:.02em}
+  .notes-panel .notes-body{font-size:15px;line-height:1.95;color:#dbe8f6}
+  .notes-panel .notes-body ul{margin:0;padding-right:1.2em;display:flex;flex-direction:column;gap:5px}
+  .notes-hint{position:fixed;bottom:18px;right:22px;z-index:60;font-size:12px;color:#7a8ba1;opacity:.8}
+
+  /* ---------- lightbox ---------- */
+  .lightbox{
+    position:fixed;inset:0;z-index:80;background:rgba(8,15,27,.88);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;
+  }
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.5);background:#fff}
+
+  /* ---------- print / PDF ---------- */
+  @page{size:297mm 167mm;margin:0}
+  @media print{
+    html,body{overflow:visible;background:#fff}
+    .deck{position:static}
+    .slide{
+      display:flex !important;position:relative;inset:auto;
+      width:297mm;height:167mm;page-break-after:always;break-after:page;
+      --u: 9.05px;font-size:var(--u);
+      animation:none !important;
+    }
+    .slide:last-child{page-break-after:auto;break-after:auto}
+    .progress,.hud,.notes-panel,.notes-hint,.lightbox{display:none !important}
+    .shot{cursor:default;box-shadow:0 .5em 1.2em rgba(16,29,49,.1)}
+    .slide,.pcard,.arch-card,.vcard,.shot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .slide.cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+
+  @media (max-width:900px) and (orientation:portrait){
+    .slide{padding:2em 1.6em 2.2em}
+    .cols,.cols.reverse{grid-template-columns:1fr;gap:1em}
+    .problem-grid,.value-grid,.arch-grid{grid-template-columns:1fr 1fr}
+    .two-col{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<main class="deck" id="deck">
+
+  <!-- ================= 1. COVER ================= -->
+  <section class="slide cover" data-title="پروژه‌یار">
+    <div class="cover-top">
+      <div class="brand">
+        <div class="brand-mark">پ‌ی</div>
+        <div class="brand-text"><strong>پروژه‌یار</strong><span>داشبورد مدیریت پروژه‌ی احداث</span></div>
+      </div>
+      <span class="cover-badge">ارائه‌ی تمرین جلسه پنجم · دوره‌ی هوش مصنوعی</span>
+    </div>
+
+    <div class="cover-main">
+      <div class="cover-eyebrow">تمرین جلسه پنجم</div>
+      <h1 class="cover-title">پروژه‌یار</h1>
+      <p class="cover-sub">داشبورد مدیریت پروژه‌ی احداث؛ از داده‌ی خام تا تصمیم</p>
+      <p class="cover-desc">یک وب‌اپلیکیشن فارسی و راست‌به‌چپ برای پایش پیشرفت برنامه‌ای و واقعی، تشخیص خودکار تأخیر، مقایسه‌ی واحدها، نمودار گانت و پیگیری اقدامات — کاملاً آفلاین، بدون سرور و قابل نصب روی دستگاه.</p>
+      <div class="cover-stats">
+        <div class="cover-stat"><strong>۳ واحد ثابت</strong><span>WTPG · SWI · ASU1</span></div>
+        <div class="cover-stat"><strong>۷ نمای کاری</strong><span>داشبورد تا تنظیمات</span></div>
+        <div class="cover-stat"><strong>۲۱ فعالیت نمونه</strong><span>۶ رشته‌ی کاری</span></div>
+        <div class="cover-stat"><strong>بدون بیلد و سرور</strong><span>HTML · CSS · JS خالص</span></div>
+      </div>
+    </div>
+
+    <div class="cover-bottom">
+      <div class="presenter">
+        <div class="avatar">حم</div>
+        <div><strong>حسین محمدنژاد</strong><span>مدیر واحد · ارائه‌دهنده</span></div>
+      </div>
+      <a class="live-link" href="https://hmohammadnezhad2020-lgtm.github.io/construction-dashboard/dashboard/" target="_blank" rel="noopener">
+        <span class="dot"></span> hmohammadnezhad2020-lgtm.github.io/construction-dashboard/dashboard
+      </a>
+    </div>
+
+    <div class="notes" hidden>
+      <ul>
+        <li>سلام و عرض ادب؛ من حسین محمدنژاد هستم و در این ارائه «پروژه‌یار» را به‌عنوان تمرین جلسه پنجم معرفی می‌کنم.</li>
+        <li>پروژه‌یار یک داشبورد فارسی و راست‌به‌چپ برای مدیریت پروژه‌ی احداث است که به‌صورت کامل آفلاین اجرا می‌شود.</li>
+        <li>هدف ارائه: نشان دادن مسئله، راه‌حل، قابلیت‌ها، معماری و ارزشی که این داشبورد برای تصمیم‌گیری مدیر پروژه ایجاد می‌کند. (حدود ۶ تا ۸ دقیقه + دموی زنده)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 2. PROBLEM ================= -->
+  <section class="slide" data-title="مسئله و هدف">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">از پراکندگی تا تصمیم</span>
+        <h2 class="slide-title">مسئله کجاست؟<small>چرا مدیریت پروژه‌ی احداث به یک داشبورد واحد نیاز دارد؟</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="problem-grid">
+        <article class="pcard">
+          <div class="pnum">۰۱</div>
+          <h3>داده‌های پراکنده</h3>
+          <p>اطلاعات فعالیت‌ها بین فایل‌های اکسل، پیام‌رسان‌ها و گزارش‌های دستی پخش است و «نسخه‌ی درست» مشخص نیست.</p>
+        </article>
+        <article class="pcard">
+          <div class="pnum">۰۲</div>
+          <h3>مقایسه‌ی دشوار</h3>
+          <p>فهم اینکه پیشرفت واقعی هر فعالیت چقدر از برنامه جلو یا عقب است، محاسبه‌ی دستی و زمان‌بر دارد.</p>
+        </article>
+        <article class="pcard">
+          <div class="pnum">۰۳</div>
+          <h3>تأخیرهای دیرهنگام</h3>
+          <p>تأخیر معمولاً وقتی دیده می‌شود که زمان جبران کم است؛ چون هشدار خودکار و نمای زمانی وجود ندارد.</p>
+        </article>
+        <article class="pcard">
+          <div class="pnum">۰۴</div>
+          <h3>پیگیری بی‌مرجع</h3>
+          <p>اقدامات باقی‌مانده بدون اولویت، مسئول و تاریخ پیگیری گم می‌شوند و پاسخگویی سخت می‌شود.</p>
+        </article>
+      </div>
+      <div class="answer">
+        <span class="tick">✓</span>
+        <span><b>پاسخ پروژه‌یار:</b> یک داشبورد واحد، فارسی و قابل نصب که داده‌ها را همان‌جا در مرورگر نگه می‌دارد، انحراف و تأخیر را خودکار محاسبه می‌کند و اقدامات را قابل پیگیری می‌سازد.</span>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۲ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>قبل از ورود به قابلیت‌ها، مسئله را مطرح کنید: اطلاعات پراکنده است و مقایسه‌ی برنامه با واقعیت سخت.</li>
+        <li>تأکید کنید تأخیرها باید زود دیده شوند و هر اقدام باقی‌مانده باید مسئول، اولویت و مرجع پیگیری داشته باشد.</li>
+        <li>جمله‌ی کلیدی: «پروژه‌یار داده را به تصمیم تبدیل می‌کند.»</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 3. AT A GLANCE ================= -->
+  <section class="slide" data-title="پروژه‌یار در یک نگاه">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">معرفی کوتاه</span>
+        <h2 class="slide-title">پروژه‌یار در یک نگاه<small>نمای کلی داشبورد با داده‌های نمونه‌ی پروژه‌ی احداث مجتمع آب و هوا</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="cols">
+        <div class="shot" data-zoom><img src="./shots/dashboard.png" alt="نمای داشبورد پروژه‌یار" /><span class="cap">نمای اصلی داشبورد — کلیک برای بزرگ‌نمایی</span></div>
+        <div class="panel">
+          <ul class="bullets">
+            <li><b>سه واحد ثابت سامانه:</b> واحد آب (WTPG)، واحد آبگیر (SWI) و واحد هوای شماره یک (ASU1).</li>
+            <li><b>فعالیت‌ها</b> با اولویت ۱ تا ۳، رشته‌ی کاری، پیمانکار، مسئول، تاریخ‌های برنامه‌ای/واقعی و درصد پیشرفت.</li>
+            <li><b>محاسبه‌ی خودکار:</b> انحراف، تأخیر، باقی‌مانده و میانگین پیشرفت — بدون فرمول‌نویسی دستی.</li>
+            <li><b>یک نگاه برای همه:</b> داشبورد، فعالیت‌ها، پیگیری اقدامات، گانت، مقایسه‌ی واحدها و وظایف چک‌لیستی.</li>
+          </ul>
+          <div class="stat-grid">
+            <div class="stat teal"><strong>۲۱</strong><span>فعالیت در داده‌ی نمونه</span></div>
+            <div class="stat indigo"><strong>۶</strong><span>رشته‌ی کاری مستقل</span></div>
+            <div class="stat red"><strong>۸</strong><span>فعالیت دارای تأخیر</span></div>
+            <div class="stat amber"><strong>۴۸٪ / ۵۱٪</strong><span>میانگین واقعی / برنامه‌ای</span></div>
+          </div>
+          <p class="tagline">اعداد این ارائه مربوط به داده‌های نمونه‌ی داخلی داشبورد است و با ورود داده‌های واقعی به‌صورت لحظه‌ای به‌روز می‌شود.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۳ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>این تصویر نمای واقعی محصول است؛ سمت راست پنل ناوبری و سمت چپ کارت‌های خلاصه و نمودار S دیده می‌شود.</li>
+        <li>اعداد نمونه: ۲۱ فعالیت در سه واحد ثابت، ۶ رشته‌ی کاری، میانگین پیشرفت واقعی ۴۸٪ در برابر برنامه‌ای ۵۱٪ و ۸ فعالیت دارای تأخیر.</li>
+        <li>یادآوری کنید که داده‌ها صرفاً در مرورگر دستگاه ذخیره می‌شوند و هیچ ارسالی به سرور وجود ندارد (در این نسخه‌ی وب).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 4. DASHBOARD & S-CURVE ================= -->
+  <section class="slide" data-title="داشبورد و نمودار S">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">قابلیت ۱</span>
+        <h2 class="slide-title">داشبورد مدیریتی و نمودار S<small>تصویر لحظه‌ای از سلامت پروژه در یک نگاه</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="cols">
+        <div class="shot" data-zoom><img src="./shots/dashboard.png" alt="نمودار S و کارت‌های خلاصه" /><span class="cap">کارت‌های خلاصه + نمودار S + وضعیت تأخیر</span></div>
+        <div class="panel">
+          <ul class="bullets">
+            <li><b>چهار کارت خلاصه:</b> تعداد فعالیت‌ها، میانگین پیشرفت واقعی در برابر برنامه‌ای، تعداد تأخیر و فعالیت‌های باقی‌مانده.</li>
+            <li><b>نمودار S کل پروژه:</b> منحنی برنامه‌ای (خط‌چین بنفش) در برابر واقعی (خط سبز) همراه با <span class="hl">خط امروز</span> و دلتای انحراف.</li>
+            <li><b>انحراف هوشمند:</b> در داده‌ی نمونه ۴۸٪ واقعی در برابر ۵۱٪ برنامه‌ای ← انحراف ۳٪− با برچسب قرمز.</li>
+            <li><b>نمودار میله‌ای</b> پیشرفت هر واحد و هر رشته‌ی کاری + فهرست فعالیت‌های دارای تأخیر و نمودار دونات وضعیت.</li>
+            <li><b>به‌روزرسانی لحظه‌ای:</b> با هر ویرایش یا واردسازی داده، همه‌ی نمودارها خودکار بازمحاسبه می‌شوند.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۴ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>در دموی زنده: روی منوی «داشبورد» کلیک کنید و کارت‌های خلاصه و نمودار S را نشان دهید.</li>
+        <li>خط‌چین بنفش برنامه است و خط سبز واقعیت؛ فاصله‌ی این دو همان انحراف است که به‌صورت خودکار محاسبه می‌شود.</li>
+        <li>اگر وقت بود، نشان دهید با تغییر درصد پیشرفت یک فعالیت، نمودارها بلافاصله تغییر می‌کنند.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 5. ACTIVITIES ================= -->
+  <section class="slide" data-title="فعالیت‌ها">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">قابلیت ۲</span>
+        <h2 class="slide-title">فعالیت‌ها؛ منبع واحد حقیقت<small>هر فعالیت یک کارت کامل با همه‌ی جزئیات برنامه‌ای و واقعی</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="cols">
+        <div class="shot" data-zoom><img src="./shots/projects.png" alt="نمای فعالیت‌ها" /><span class="cap">کارت‌های فعالیت با اولویت، پیشرفت و برچسب تأخیر</span></div>
+        <div class="panel">
+          <ul class="bullets">
+            <li><b>فیلدهای کامل:</b> عنوان، واحد، درجه‌ی اولویت (۱ بالا تا ۳ پایین)، رشته‌ی کاری، پیمانکار، مسئول، تاریخ‌های برنامه‌ای و واقعی، درصد پیشرفت، وضعیت و توضیحات.</li>
+            <li><b>نوار پیشرفت دوگانه:</b> مقایسه‌ی بصری پیشرفت برنامه‌ای و واقعی همراه با برچسب <span class="hl">انحراف خودکار</span>.</li>
+            <li><b>تشخیص تأخیر:</b> انحراف منفی، گذشته بودن پایان برنامه‌ای، یا شروع‌نشده بودن پس از تاریخ شروع برنامه‌ای.</li>
+            <li><b>جستجو و فیلتر:</b> بر اساس واحد، رشته‌ی کاری، پیمانکار، وضعیت و متن آزاد.</li>
+            <li><b>وضعیت اقدام در کنار فعالیت:</b> باز، در حال پیگیری، معوق یا بسته‌شده — مستقل از وضعیت پیشرفت.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۵ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>در دمو: منوی «فعالیت‌ها» را باز کنید؛ کارت‌های قرمز، فعالیت‌های دارای تأخیر هستند.</li>
+        <li>یک کارت را نشان دهید: اولویت، رشته‌ی کاری، پیمانکار، مسئول، تاریخ‌ها، درصدها و نوار مقایسه‌ای.</li>
+        <li>توضیح دهید که فیلترها و جستجو در بالای صفحه هستند و در نمای «پیگیری اقدامات» نیز قابل استفاده‌اند.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 6. GANTT ================= -->
+  <section class="slide" data-title="نمودار گانت">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">قابلیت ۳</span>
+        <h2 class="slide-title">نمودار گانت؛ زمان‌بندی زنده<small>برنامه در برابر واقعیت، روی محور ماه‌های شمسی</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="cols">
+        <div class="shot" data-zoom><img src="./shots/gantt.png" alt="نمودار گانت پروژه" /><span class="cap">میله‌های برنامه (آبی) و واقعی (رنگی) + خط امروز</span></div>
+        <div class="panel">
+          <ul class="bullets">
+            <li><b>دو لایه‌ی زمانی:</b> میله‌های آبی برنامه‌ی اولیه و میله‌های رنگی بازه‌ی واقعی هر فعالیت را نشان می‌دهند.</li>
+            <li><b>خط امروز:</b> موقعیت فعلی پروژه روی محور زمان مشخص است تا عقب‌ماندگی فوراً دیده شود.</li>
+            <li><b>تقویم شمسی:</b> محور زمان بر پایه‌ی ماه‌های شمسی (تیر تا بهمن ۱۴۰۵) و الگوریتم جلالی است.</li>
+            <li><b>برجسته‌سازی تأخیر:</b> فعالیت‌های دارای تأخیر با قاب و رنگ قرمز مشخص می‌شوند.</li>
+            <li><b>هماهنگ با فیلترها:</b> جستجو، واحد، رشته‌ی کاری، پیمانکار و وضعیت روی گانت هم اعمال می‌شود.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۶ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>در دمو: منوی «نمودار گانت» را باز کنید و یک فعالیت قرمز (دارای تأخیر) را نشان دهید.</li>
+        <li>نکته: محور زمان شمسی است و خط چین قرمز «امروز» را مشخص می‌کند.</li>
+        <li>این نما برای جلسات هفتگی و پاسخ به سؤال «کدام فعالیت‌ها از برنامه عقب‌اند؟» بسیار کاربردی است.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 7. FOLLOW-UPS ================= -->
+  <section class="slide" data-title="پیگیری اقدامات">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">قابلیت ۴</span>
+        <h2 class="slide-title">پیگیری اقدامات؛ از گزارش به اقدام<small>هر فعالیت باقی‌مانده، یک اقدام با مسئول، اولویت و تاریخ پیگیری</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="cols">
+        <div class="shot" data-zoom><img src="./shots/followups.png" alt="نمای پیگیری اقدامات" /><span class="cap">کارت‌های وضعیت اقدام + جدول اولویت‌بندی‌شده</span></div>
+        <div class="panel">
+          <ul class="bullets">
+            <li><b>چهار وضعیت اقدام:</b> باز، در حال پیگیری، معوق و بسته‌شده — با کارت‌های خلاصه‌ی جداگانه.</li>
+            <li><b>مرتب‌سازی هوشمند:</b> پیش‌فرض بر اساس اولویت (۱ تا ۳)، سپس وضعیت اقدام و تاریخ پیگیری.</li>
+            <li><b>فیلتر زمانی:</b> سررسید گذشته، تا ۷ روز آینده، یا بدون تاریخ — با شمارش روزهای تأخیر.</li>
+            <li><b>اطلاعات کامل پیگیری:</b> مرجع پیگیری‌کننده، آخرین اقدام انجام‌شده، تاریخ بروزرسانی و توضیحات.</li>
+            <li><b>ثبت سریع پیگیری:</b> مودال «ثبت پیگیری اقدام» از روی هر ردیف؛ تاریخ بروزرسانی خودکار تنظیم می‌شود.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۷ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>در دمو: منوی «پیگیری اقدامات»؛ کارت‌های بالا وضعیت اقدامات را نشان می‌دهند (باز، در حال پیگیری، معوق، بسته‌شده).</li>
+        <li>روی دکمه‌ی «ثبت پیگیری» یک ردیف کلیک کنید و مودال سریع را نشان دهید؛ توضیح دهید تاریخ بروزرسانی خودکار پر می‌شود.</li>
+        <li>تأکید کنید این نما فاصله‌ی «گزارش» تا «اقدام» را پر می‌کند.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 8. COMPARE ================= -->
+  <section class="slide" data-title="مقایسه‌ی واحدها">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">قابلیت ۵</span>
+        <h2 class="slide-title">مقایسه‌ی واحدها؛ چه کسی جلوتر است؟<small>رتبه‌بندی سه واحد ثابت بر اساس پیشرفت، انحراف و تأخیر</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="cols">
+        <div class="shot" data-zoom><img src="./shots/compare.png" alt="نمای مقایسه واحدها" /><span class="cap">جدول رتبه‌بندی + نمودار میله‌ای مقایسه‌ی واحدها</span></div>
+        <div class="panel">
+          <ul class="bullets">
+            <li><b>رتبه‌بندی خودکار:</b> سه واحد ثابت بر اساس میانگین پیشرفت برنامه‌ای و واقعی، انحراف، تعداد تأخیر و تعداد باقی‌مانده.</li>
+            <li><b>نتیجه در داده‌ی نمونه:</b> SWI رتبه ۱ با ۶۰٪ واقعی و ۱٪+ انحراف؛ WTPG رتبه ۲ با ۵۸٪ واقعی و ۷٪− انحراف؛ ASU1 رتبه ۳ با ۲۶٪ واقعی و ۳٪− انحراف.</li>
+            <li><b>نمودار مقایسه‌ای:</b> میله‌های دوگانه‌ی برنامه‌ای و واقعی برای هر واحد در یک نگاه.</li>
+            <li><b>ریز فعالیت‌های هر واحد:</b> برای ریشه‌یابی، فهرست فعالیت‌های همان واحد با رنگ‌گذاری تأخیر.</li>
+            <li><b>مدیریت واحدها:</b> اطلاعات تکمیلی هر واحد (موقعیت، مسئول، رنگ شاخص) قابل ویرایش است؛ اما واحد جدید ساخته نمی‌شود.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۸ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>در دمو: منوی «مقایسه واحدها» را باز کنید و جدول رتبه‌بندی را نشان دهید.</li>
+        <li>در داده‌ی نمونه واحد آبگیر (SWI) بهترین وضعیت و واحد هوای شماره یک (ASU1) بیشترین عقب‌ماندگی را دارد.</li>
+        <li>یادآوری کنید که واحدها ثابت و مطابق ساختار واقعی سامانه (WTPG، SWI، ASU1) هستند.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 9. TASKS / IMPORT / BACKUP ================= -->
+  <section class="slide" data-title="وظایف، داده و پشتیبان">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">قابلیت ۶</span>
+        <h2 class="slide-title">وظایف، واردسازی و پشتیبان‌گیری<small>از چک‌لیست‌های اجرایی تا انتقال داده از اکسل و کار کامل آفلاین</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="cols">
+        <div class="duo">
+          <div class="shot" data-zoom><img src="./shots/settings.png" alt="تنظیمات، پشتیبان‌گیری و واردسازی" /><span class="cap">تنظیمات، پشتیبان و واردسازی</span></div>
+          <div class="phone" data-zoom><img src="./shots/mobile.png" alt="نمای موبایل داشبورد" /><span class="cap">PWA · موبایل</span></div>
+        </div>
+        <div class="panel">
+          <ul class="bullets">
+            <li><b>وظایف و چک‌لیست:</b> برای هر فعالیت وظیفه با اولویت، مسئول و مهلت تعریف کنید؛ با تیک‌خوردن همه‌ی مراحل، وضعیت وظیفه خودکار «انجام‌شده» می‌شود.</li>
+            <li><b>پشتیبان JSON:</b> دانلود با یک کلیک (نام‌گذاری با تاریخ شمسی) و بازیابی کامل؛ پیش از جایگزینی، پشتیبان خودکار گرفته می‌شود.</li>
+            <li><b>ویزارد واردسازی Excel و CSV:</b> پشتیبانی از xlsx/xls/xlsm/xlsb و CSV؛ چند سطر عنوان، تطبیق ستون‌ها، نگاشت مقادیر واحد، پیش‌نمایش و اعتبارسنجی.</li>
+            <li><b>قالب نمونه:</b> دانلود قالب Excel و CSV آماده با تاریخ‌های شمسی و میلادی.</li>
+            <li><b>PWA و آفلاین:</b> نصب روی دستگاه، حافظه‌ی نهان سرویس‌ورکر و کار کامل بدون اینترنت؛ داده‌ها در <code>localStorage</code> (کلید <code>py-data-v3</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۹ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>در دمو: منوی «تنظیمات و داده‌ها» را باز کنید؛ دکمه‌های پشتیبان JSON و واردسازی Excel/CSV را نشان دهید (نیازی به اجرای کامل واردسازی نیست).</li>
+        <li>نمای «وظایف و چک‌لیست» را هم کوتاه نشان دهید و بگویید با تیک‌زدن همه‌ی مراحل، وظیفه خودکار تکمیل می‌شود.</li>
+        <li>تأکید کنید واردسازی هوشمند است: ستون‌ها خودکار تشخیص داده می‌شوند و تطبیق‌ها برای بار بعد ذخیره می‌مانند.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 10. ARCHITECTURE ================= -->
+  <section class="slide" data-title="معماری و فناوری">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">پشت صحنه</span>
+        <h2 class="slide-title">معماری و فناوری<small>یک هسته‌ی وب سبک، یک اپ دسکتاپ آفلاین و یک سرور همگام‌سازی اختیاری</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="arch-grid">
+        <article class="arch-card feature">
+          <span class="arch-step">هسته‌ی اصلی · نسخه ۳.۵.۰</span>
+          <h3>وب‌اپلیکیشن و PWA</h3>
+          <p class="sub">HTML · CSS · JavaScript خالص</p>
+          <ul class="arch-list">
+            <li>بدون بیلد، بدون فریم‌ورک و بدون CDN؛ همه‌چیز محلی و آفلاین</li>
+            <li>فونت وزیرمتن و کتابخانه‌ی SheetJS در خود پروژه</li>
+            <li>ذخیره‌سازی در <code>localStorage</code> با کلید <code>py-data-v3</code></li>
+            <li>نمودارهای SVG، گانت، تقویم جلالی و سرویس‌ورکر PWA</li>
+            <li>دسترس‌پذیری: ARIA، پیمایش با کیبورد و بستن مودال با Escape</li>
+          </ul>
+        </article>
+        <article class="arch-card">
+          <span class="arch-step">ویندوز</span>
+          <h3>اپ دسکتاپ</h3>
+          <p class="sub">Electron + نصب‌کننده‌ی NSIS</p>
+          <ul class="arch-list">
+            <li>اجرای کاملاً آفلاین روی ویندوز</li>
+            <li>پشتیبان‌گیری خودکار در <code>Documents\ProjectYar\Backups</code></li>
+            <li>نسخه‌ی ۳.۵.۰ با نصب و به‌روزرسانی آسان</li>
+            <li>همان تجربه‌ی داشبورد وب، بدون نیاز به مرورگر</li>
+          </ul>
+        </article>
+        <article class="arch-card">
+          <span class="arch-step">اختیاری · تیمی</span>
+          <h3>سرور مرکزی و همگام‌سازی</h3>
+          <p class="sub">Node.js + Express + SQLite (WAL)</p>
+          <ul class="arch-list">
+            <li>کاربران و نقش‌ها: مدیر، ویرایشگر، مشاهده‌گر</li>
+            <li>احراز هویت JWT و رمزهای هش‌شده با bcrypt</li>
+            <li>همگام‌سازی افزایشی با تشخیص تضاد و تاریخچه‌ی تغییرات</li>
+            <li>پشتیبان‌گیری خودکار روزانه (نگهداری ۳۰ نسخه)</li>
+            <li>سرو داشبورد از مسیر <code>/dashboard/</code> و استقرار روی VPS با Nginx</li>
+          </ul>
+        </article>
+      </div>
+      <div class="arch-bottom">
+        <div class="flow"><b>مسیر داده:</b><span>ورود اکسل/CSV یا فرم</span><span>←</span><span>مدل داده‌ی مشترک</span><span>←</span><span>محاسبه‌ی انحراف و تأخیر</span><span>←</span><span>نمودار و تصمیم</span></div>
+        <div class="chips"><span class="chip teal">GitHub Pages</span><span class="chip indigo">PWA</span><span class="chip amber">Electron</span><span class="chip">Express · SQLite</span></div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۱۰ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>سه لایه را معرفی کنید: هسته‌ی وب (اصلی‌ترین بخش)، اپ دسکتاپ ویندوز برای استفاده‌ی آفلاین، و سرور مرکزی اختیاری برای همکاری تیمی.</li>
+        <li>نکته‌ی فنی: وب‌اپ بدون بیلد و CDN است؛ به همین دلیل ساده نگهداری می‌شود و روی هر هاست استاتیک کار می‌کند.</li>
+        <li>سرور با SQLite در حالت WAL، تست ۵۰ درخواست هم‌زمان و پشتیبان روزانه برای تیم‌های تا حدود ۵۰ کاربر طراحی شده است.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 11. CONCLUSION ================= -->
+  <section class="slide" data-title="جمع‌بندی">
+    <div class="slide-head">
+      <div>
+        <span class="kicker">جمع‌بندی</span>
+        <h2 class="slide-title">چه چیزی به دست آوردیم؟<small>از یک فایل اکسل پراکنده تا یک سامانه‌ی تصمیم‌یار فارسی و آفلاین</small></h2>
+      </div>
+      <div class="brand"><div class="brand-mark">پ‌ی</div><div class="brand-text"><strong>پروژه‌یار</strong><span>تمرین جلسه پنجم</span></div></div>
+    </div>
+
+    <div class="content">
+      <div class="value-grid">
+        <article class="vcard">
+          <div class="vicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <h3>شفافیت</h3>
+          <p>یک منبع واحد حقیقت برای همه‌ی فعالیت‌ها، واحدها و اقدامات؛ همه یک عدد و یک تصویر می‌بینند.</p>
+        </article>
+        <article class="vcard">
+          <div class="vicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
+          <h3>تصمیم سریع‌تر</h3>
+          <p>نمودار S، گانت، رتبه‌بندی واحدها و برچسب‌های تأخیر، زمان رسیدن به تصمیم را کوتاه می‌کنند.</p>
+        </article>
+        <article class="vcard">
+          <div class="vicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div>
+          <h3>پاسخگویی</h3>
+          <p>هر اقدام باقی‌مانده اولویت، مسئول، مرجع پیگیری و تاریخ دارد؛ تعهدات قابل اندازه‌گیری می‌شوند.</p>
+        </article>
+        <article class="vcard">
+          <div class="vicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></div>
+          <h3>اعتماد و حریم</h3>
+          <p>در نسخه‌ی وب، داده‌ها فقط در مرورگر همان دستگاه می‌مانند؛ بدون ارسال به سرور و بدون وابستگی به اینترنت.</p>
+        </article>
+      </div>
+
+      <div class="two-col">
+        <div class="mini-panel">
+          <h3>درس‌های یادگیری</h3>
+          <ul>
+            <li>اول مدل داده و قواعد کسب‌وکار (انحراف و تأخیر) را دقیق تعریف کنیم.</li>
+            <li>تجربه‌ی کاربری فارسی و راست‌به‌چپ را جدی بگیریم؛ تقویم شمسی و فونت مناسب.</li>
+            <li>با نسخه‌ی کوچک، آفلاین و قابل استفاده شروع کنیم و سپس قابلیت‌ها را با بازخورد کاربران اضافه کنیم.</li>
+            <li>داده‌ی کاربر را قابل حمل کنیم: ورود اکسل/CSV و پشتیبان JSON.</li>
+          </ul>
+        </div>
+        <div class="mini-panel">
+          <h3>گام‌های بعدی</h3>
+          <ul>
+            <li>هشدار خودکار برای اقدامات سررسیدگذشته و فعالیت‌های در معرض تأخیر.</li>
+            <li>شاخص‌های کلیدی عملکرد (KPI) سفارشی برای هر واحد و رشته‌ی کاری.</li>
+            <li>استفاده از هوش مصنوعی برای پیش‌بینی تأخیر و پیشنهاد اولویت اقدامات.</li>
+            <li>تکمیل استقرار تیمی روی سرور و اتصال داشبورد به API همگام‌سازی.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="closing">
+        <div><strong>ممنون از توجه شما</strong><span>دموی زنده و پرسش‌وپاسخ — خوشحال می‌شوم نظرات و پیشنهادهایتان را بشنوم.</span></div>
+        <a class="live-link" href="https://hmohammadnezhad2020-lgtm.github.io/construction-dashboard/dashboard/" target="_blank" rel="noopener"><span class="dot"></span> مشاهده‌ی نسخه‌ی زنده</a>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span class="foot-brand"><i></i> پروژه‌یار · داشبورد مدیریت پروژه‌ی احداث</span><span>۱۱ / ۱۱</span></div>
+    <div class="notes" hidden>
+      <ul>
+        <li>جمع‌بندی را روی چهار ارزش کلیدی نگه دارید: شفافیت، تصمیم سریع‌تر، پاسخگویی و اعتماد/حریم.</li>
+        <li>دو یا سه درس یادگیری را بگویید و سپس چشم‌انداز بعدی را کوتاه مطرح کنید.</li>
+        <li>برای پرسش‌وپاسخ آماده باشید و در پایان لینک نسخه‌ی زنده را نشان دهید. (اگر جلسه اجازه می‌دهد، همین حالا دموی زنده را شروع کنید.)</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<!-- ================= HUD ================= -->
+<div class="progress"><i id="progressBar"></i></div>
+<div class="hud" role="group" aria-label="کنترل ارائه">
+  <button type="button" id="btnNext" title="اسلاید بعدی (→ یا Space)" aria-label="بعدی">‹</button>
+  <span class="counter" id="counter">1 / 11</span>
+  <button type="button" id="btnPrev" title="اسلاید قبلی (←)" aria-label="قبلی">›</button>
+  <button type="button" id="btnNotes" title="یادداشت ارائه (N)" aria-label="یادداشت ارائه">📝</button>
+  <button type="button" id="btnFull" title="تمام‌صفحه (F)" aria-label="تمام‌صفحه">⛶</button>
+</div>
+
+<div class="notes-panel" id="notesPanel" aria-live="polite">
+  <div class="notes-head">یادداشت ارائه — فقط برای ارائه‌دهنده (کلید N برای بستن)</div>
+  <div class="notes-body" id="notesBody"></div>
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt="بزرگ‌نمایی تصویر" /></div>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let cur = 0;
+
+  const counter = document.getElementById('counter');
+  const bar = document.getElementById('progressBar');
+  const notesPanel = document.getElementById('notesPanel');
+  const notesBody = document.getElementById('notesBody');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const zoomables = Array.from(document.querySelectorAll('.shot, .phone'));
+
+  function faDigits(n){ return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+
+  function renderNotes(){
+    const n = slides[cur].querySelector('.notes');
+    notesBody.innerHTML = n ? n.innerHTML : '<p>یادداشتی برای این اسلاید ثبت نشده است.</p>';
+  }
+
+  function show(i){
+    cur = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+    counter.textContent = faDigits(cur + 1) + ' / ' + faDigits(total);
+    bar.style.width = ((cur + 1) / total * 100) + '%';
+    renderNotes();
+    try { history.replaceState(null, '', '#slide-' + (cur + 1)); } catch(e){}
+  }
+
+  function next(){ show(cur + 1); }
+  function prev(){ show(cur - 1); }
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnNotes').addEventListener('click', () => notesPanel.classList.toggle('open'));
+  document.getElementById('btnFull').addEventListener('click', toggleFull);
+
+  function toggleFull(){
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{});
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'PageDown' || k === ' ' || k === 'Enter') {
+      // RTL: left arrow = next
+      if (k === ' ' && e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      e.preventDefault();
+      if (lightbox.classList.contains('open')) { closeLightbox(); return; }
+      if (k === 'Enter' && e.shiftKey) return;
+      next();
+    } else if (k === 'ArrowRight' || k === 'PageUp' || k === 'Backspace') {
+      e.preventDefault();
+      if (lightbox.classList.contains('open')) { closeLightbox(); return; }
+      prev();
+    } else if (k === 'Home') { e.preventDefault(); show(0); }
+    else if (k === 'End') { e.preventDefault(); show(total - 1); }
+    else if (k === 'n' || k === 'N' || k === 'م') { e.preventDefault(); notesPanel.classList.toggle('open'); }
+    else if (k === 'f' || k === 'F') { e.preventDefault(); toggleFull(); }
+    else if (k === 'Escape') { notesPanel.classList.remove('open'); closeLightbox(); }
+  });
+
+  // lightbox
+  function closeLightbox(){ lightbox.classList.remove('open'); }
+  zoomables.forEach(el => {
+    const img = el.querySelector('img');
+    if (!img) return;
+    el.addEventListener('click', () => {
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', closeLightbox);
+
+  // touch swipe (RTL: swipe left = next)
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { if (e.touches.length === 1) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; } }, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) { dx < 0 ? next() : prev(); }
+    touchX = touchY = null;
+  }, {passive:true});
+
+  // initial slide from hash
+  const m = location.hash.match(/slide-(\d+)/);
+  show(m ? parseInt(m[1], 10) - 1 : 0);
+})();
+</script>
+</body>
+</html>
